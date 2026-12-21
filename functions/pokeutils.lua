@@ -208,6 +208,14 @@ pokermon.filter = function(list, func)
   return new_list
 end
 
+pokermon.map_list = function(list, func)
+  local new_list = {}
+  for _, v in pairs(list) do
+    new_list[#new_list + 1] = func(v)
+  end
+  return new_list
+end
+
 pokermon.find_card = function(key_or_function, use_highlighted)
   local is_target = function(card)
     return (type(key_or_function) == "function") and key_or_function(card)
