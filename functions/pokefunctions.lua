@@ -167,7 +167,6 @@ pokermon.get_values_to_keep = function(card)
   local names_to_keep = {
     "targets", "rank", "id", "form",
     "cards_scored", "cards_drawn",
-    "energy_count", "c_energy_count", "e_limit_up",
     pokermon.type_sticker_applied(card) and "ptype" or nil
   }
   local values_to_keep = pokermon.copy_scaled_values(card)
@@ -189,8 +188,10 @@ end
 pokermon.apply_kept_values = function(card, new_center, values, custom_values)
   if type(card.ability.extra) == "table" and values then
     for k, v in pairs(values) do
-      if card.ability.extra[k] or k == "energy_count" or k == "c_energy_count" or k == "e_limit_up" then
-        if type(card.ability.extra[k]) ~= "number" or (type(v) == "number" and v > card.ability.extra[k]) or k == "form" then
+      if card.ability.extra[k] then
+        if type(card.ability.extra[k]) ~= "number"
+            or (type(v) == "number" and v > card.ability.extra[k])
+            or k == "form" then
           card.ability.extra[k] = v
         end
       end
@@ -198,8 +199,8 @@ pokermon.apply_kept_values = function(card, new_center, values, custom_values)
     if values["form"] and type(new_center.set_ability) == 'function' then
       new_center:set_ability(card)
     end
-    if card.ability.extra.energy_count or card.ability.extra.c_energy_count then
-      pokermon.energy.energize(card, nil, true, true)
+    if card.ability.poke_energy_count or card.ability.poke_c_energy_count then
+      pokermon.energy.energize(card, nil, 'evolving', new_center, true)
     end
   end
 
@@ -722,24 +723,20 @@ end
 
 pokermon.add_energy_tooltip = function(info_queue, card)
   if pokermon_config.energy_count then return end
-  if card.ability and type(card.ability.extra) == 'table' and ( pokermon.energy.get_total_energy(card) ~= 0
-      or card.ability.extra.e_limit_up and card.ability.extra.e_limit_up > 0 ) then
-    local energy = pokermon.energy.get_total_energy(card)
-    local energy_max = pokermon.energy.max + (G.GAME.poke_energy_plus or 0) + (card.ability.extra.e_limit_up or 0)
-
-    info_queue[#info_queue+1] = {set = 'Other', key = 'energy', vars = {energy, energy_max}}
+  if pokermon.energy.get_count(card) ~= 0 or (card.ability.poke_e_limit_up and card.ability.poke_e_limit_up > 0) then
+    info_queue[#info_queue+1] = {
+      set = 'Other',
+      key = 'energy',
+      vars = {
+        pokermon.energy.get_count(card),
+        pokermon.energy.get_card_maximum(card)
+      }
+    }
 
     pokermon.add_frac_tooltip(info_queue, card, 'money_frac', 'money_chance')
     pokermon.add_frac_tooltip(info_queue, card, 'money_mod_frac', 'money_progress')
     pokermon.add_frac_tooltip(info_queue, card, 'mult_mod_frac', 'mult_progress')
     pokermon.add_frac_tooltip(info_queue, card, 'chip_mod_frac', 'chip_progress')
-  elseif card.ability and pokermon.energy.get_total_energy(card) > 0 then
-    local energy = pokermon.energy.get_total_energy(card)
-    local energy_max = pokermon.energy.max + (G.GAME.poke_energy_plus or 0)
-
-    info_queue[#info_queue+1] = {set = 'Other', key = 'energy', vars = {energy, energy_max}}
-
-    pokermon.add_frac_tooltip(info_queue, card, 'money_frac', 'money_chance')
   end
 end
 
