@@ -80,8 +80,8 @@ SMODS.Attribute {key = "draw"}
   -- ["Ceremonial Dagger"] -- Ceremonial dagger is now workable by manipulating SMODS.scale_card, but unsure if we want that
   -- ["Business Card"] = {"money_mod", nil}, -- Business card is hardcoded
 
--- Vanilla Jokers that have variables not named in "proper" format
-POKE_VANILLA_ENERGY_VALUE_OVERRIDES = {
+-- Vanilla Jokers that have variables not named in "proper" format (which is most of them sadly)
+POKE_VANILLA_ENERGY_OVERRIDES = {
   -- "chips" type
   ["Sly Joker"] = {
     { field = "chips", value = "t_chips" }

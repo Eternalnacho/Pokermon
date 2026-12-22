@@ -712,34 +712,6 @@ pokermon.evo_item_in_pool = function(self)
     return false
 end
 
-pokermon.add_frac_tooltip = function(info_queue, card, frac_var, loc_key)
-  if card.ability[frac_var] and card.ability[frac_var] > 0 then
-    local percent = tonumber(string.format('%.3f', card.ability[frac_var])) * 100
-    if percent ~= 100 and percent ~= 0 then
-      info_queue[#info_queue + 1] = {set = 'Other', key = loc_key, vars = {percent}}
-    end
-  end
-end
-
-pokermon.add_energy_tooltip = function(info_queue, card)
-  if pokermon_config.energy_count then return end
-  if pokermon.energy.get_count(card) ~= 0 or (card.ability.poke_e_limit_up and card.ability.poke_e_limit_up > 0) then
-    info_queue[#info_queue+1] = {
-      set = 'Other',
-      key = 'energy',
-      vars = {
-        pokermon.energy.get_count(card),
-        pokermon.energy.get_card_maximum(card)
-      }
-    }
-
-    pokermon.add_frac_tooltip(info_queue, card, 'money_frac', 'money_chance')
-    pokermon.add_frac_tooltip(info_queue, card, 'money_mod_frac', 'money_progress')
-    pokermon.add_frac_tooltip(info_queue, card, 'mult_mod_frac', 'mult_progress')
-    pokermon.add_frac_tooltip(info_queue, card, 'chip_mod_frac', 'chip_progress')
-  end
-end
-
 pokermon.add_mega_evolution_tooltip = function(center, info_queue)
   if center.megas and pokermon_config.detailed_tooltips then
     info_queue[#info_queue+1] = {set = 'Other', key = 'mega_poke'}
