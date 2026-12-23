@@ -4,18 +4,18 @@ E.max = 3
 
 E.scale_factor = {
   ['mult'] = .4,
-  ['chips'] = .3,
-  ['Xmult'] = .2,
-  ['Xchips'] = .2,
-  ['money'] = .3,
-  ['money_mod'] = .1,
   ['mult_mod'] = .2,
+  ['chips'] = .3,
   ['chip_mod'] = .2,
+  ['Xmult'] = .2,
   ['Xmult_mod'] = .2,
   ['Xmult_multi'] = .05,
-  ['Xchips_multi'] = .05,
   ['Xmult_scalar'] = .05,
-  -- Vanilla / other mod stuff
+  ['Xchips'] = .2,
+  ['Xchips_multi'] = .05,
+  ['money'] = .3,
+  ['money_mod'] = .1,
+
   ['x_mult'] = .2,
   ['x_mult_mod'] = .2,
   ['x_mult_multi'] = .05,
@@ -23,18 +23,8 @@ E.scale_factor = {
 
 ---@param key string
 E.get_scale_factor = function(key)
-  -- Cover funky exceptions first
-  if key:match("^x_mult") then key = key:gsub("x_mult", "Xmult") end
-
-  -- Now check category templates
-  for k, _ in pairs(E.scale_factor) do
-    local match = string.match(key, '^'..k) -- Allows for mult, mult1, mult2, etc.
-    if match then
-      if string.match(key, '^'..k..'_') then -- Attempting to get "best match", a.k.a not letting "mult_mod" count for "mult"
-      else return match end
-    end
-  end
-  return nil
+  local cleaned_key = key:gsub('(.+)%d', '%1') -- Allows for mult1, mult2, etc.
+  return E.scale_factor[cleaned_key] and cleaned_key
 end
 
 --#region Energize
