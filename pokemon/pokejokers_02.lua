@@ -1163,19 +1163,16 @@ local arcanine={
       return
     end
     if context.before and not context.blueprint then
-      local scoring_card = nil
-      for i = 1, #context.scoring_hand do
-        if tostring(context.scoring_hand[i].config.center_key) == "c_base" and not context.scoring_hand[i].config.center.debuff then
-          scoring_card = context.scoring_hand[i]
-          break
-        end
+      local scoring_card
+      for _, v in ipairs(context.scoring_hand) do
+        if v.config.center_key == "c_base" then scoring_card = v; break end
       end
 
-      if scoring_card ~= nil then
-        pokermon.enhance_cards(scoring_card, "m_mult", card)
+      if scoring_card then
+        pokermon.convert_cards(scoring_card, { mod_conv = 'm_mult' }, true, true)
       end
     end
-    if context.joker_main then
+    if context.joker_main and next(context.poker_hands['Flush']) then
       return {
         Xmult = card.ability.extra.Xmult
       }
