@@ -47,11 +47,14 @@ local berry_juice_energy = {
     return false
   end,
   can_use = function(self, card)
-    local choice = pokermon.find_leftmost_or_highlighted(pokermon.get_type)
-    return choice ~= nil
+    return pokermon.find_leftmost_or_highlighted(function(joker)
+      return pokermon.get_type(joker)
+         and pokermon.energy.can_increase(joker)
+         and pokermon.energy.is_energizable(joker)
+    end) or false
   end,
   use = function(self, card, area, copier)
-    local choice = pokermon.find_leftmost_or_highlighted(pokermon.get_type)
+    local choice = self:can_use(card)
     play_sound('poke_energy_use', 1, 0.5)
     pokermon.energy.energize(choice)
     if not G.GAME.modifiers.no_interest then
