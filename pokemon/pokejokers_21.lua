@@ -362,7 +362,7 @@ local axew={
     if context.modify_hand and (context.scoring_name == card.ability.extra.targets[1][1] or context.scoring_name == card.ability.extra.targets[2][1]) and card.ability.extra.active then
       mult = mod_mult(mult * 2)
       hand_chips = mod_chips(hand_chips * 2)
-      update_hand_text({ sound = 'gong'}, { chips = hand_chips, mult = mult })
+      update_hand_text({ sound = 'gong', volume = 0.5}, { chips = hand_chips, mult = mult })
       card:juice_up()
       card.ability.extra.active = false
     end
@@ -419,7 +419,7 @@ local fraxure={
     if context.modify_hand and (context.scoring_name == card.ability.extra.targets[1][1] or context.scoring_name == card.ability.extra.targets[2][1]) then
       mult = mod_mult(mult * 2)
       hand_chips = mod_chips(hand_chips * 2)
-      update_hand_text({ sound = 'gong' }, { chips = hand_chips, mult = mult })
+      update_hand_text({ sound = 'gong', volume = 0.5 }, { chips = hand_chips, mult = mult })
       card:juice_up()
     end
     return pokermon.scaling_evo(self, card, context, "j_poke_haxorus", card.ability.extra.nature_played, self.config.evo_rqmt)
@@ -467,7 +467,7 @@ local haxorus={
     if context.modify_hand and (context.scoring_name == card.ability.extra.targets[1][1] or context.scoring_name == card.ability.extra.targets[2][1]) then
       mult = mod_mult(mult * 3)
       hand_chips = mod_chips(hand_chips * 3)
-      update_hand_text({ sound = 'gong'}, { chips = hand_chips, mult = mult })
+      update_hand_text({ sound = 'gong', volume = 0.5}, { chips = hand_chips, mult = mult })
       card:juice_up()
     end
   end,
@@ -516,25 +516,23 @@ local cryogonal = {
   eternal_compat = true,
   calculate = function(self, card, context)
     if context.before and not context.blueprint then
-      local faces = 0
-      for _, scored_card in ipairs(context.scoring_hand) do
-        if scored_card:is_face() then
-              faces = faces + 1
-              scored_card:set_ability('m_glass', nil, true)
-              G.E_MANAGER:add_event(Event({
-                  func = function()
-                      scored_card:juice_up()
-                      return true
-                  end
-              }))
-        end
+      local faces = pokermon.filter(context.scoring_hand, Card.is_face)
+      for _, scored_card in ipairs(faces) do
+        scored_card:set_ability('m_glass', nil, true)
+        scored_card:set_ability('m_glass', nil, true) -- Apparently we need to do this twice because setting it to glass is bugged and doesn't shatter properly.
+        G.E_MANAGER:add_event(Event({
+          func = function()
+            scored_card:juice_up()
+            return true
+          end
+        }))
       end
-      if faces > 0 then
-          return {
-              message = localize('poke_glass_ex'),
-              colour = G.C.MONEY
-          }
-     end
+      if #faces > 0 then
+        return {
+          message = localize('poke_glass_ex'),
+          colour = G.C.MONEY
+        }
+      end
     end
   end,
 }
