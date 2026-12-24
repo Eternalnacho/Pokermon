@@ -190,9 +190,10 @@ E.get_count = function(card, get_separate)
 end
 
 ---@param card Card
-E.get_card_maximum = function(card)
-  if not card.ability then return 0 end
-  return E.max + (G.GAME.poke_energy_plus or 0) + (card.ability.poke_e_limit_up or 0)
+---@param ignore_inf? boolean
+E.get_card_maximum = function(card, ignore_inf)
+  if not ignore_inf and (pokermon_config.unlimited_energy or card.config and card.config.center.no_energy_limit) then return math.huge end
+  return E.max + (G.GAME.poke_energy_plus or 0) + (card.ability and card.ability.poke_e_limit_up or 0)
 end
 
 E.can_increase = function(card, etype)
@@ -234,17 +235,13 @@ E.is_energizable = function(card)
   -- Regular case
   if type(card.ability.extra) == "table" then
     for key, _ in pairs(card.ability.extra) do
-      if E.get_scale_factor(key) then
-        return true
-      end
+      if E.get_scale_factor(key) then return true end
     end
   -- More generic check for energizable values that aren't in ability.extra
   else
     local center = card.config.center
     for key, _ in pairs(center.config) do
-      if E.get_scale_factor(key) then
-        return true
-      end
+      if E.get_scale_factor(key) then return true end
     end
   end
   return false

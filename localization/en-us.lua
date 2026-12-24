@@ -7143,7 +7143,7 @@ return {
             energy = {
                 name = "Energy Count",
                 text = {
-                    "{C:attention}#1#{}/#2#",
+                    "{C:attention}#1#{}#2#{V:1}#3#{}",
                 }
             },
             money_chance = {

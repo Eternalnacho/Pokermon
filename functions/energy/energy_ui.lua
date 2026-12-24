@@ -13,13 +13,17 @@ end
 
 pokermon.add_energy_tooltip = function(info_queue, card)
   if pokermon_config.energy_count then return end
+  if not card.ability then return end
   if pokermon.energy.get_count(card) ~= 0 or (card.ability.poke_e_limit_up and card.ability.poke_e_limit_up > 0) then
+    local max = not (pokermon.energy.get_card_maximum(card) == math.huge) and pokermon.energy.get_card_maximum(card)
     info_queue[#info_queue+1] = {
       set = 'Other',
       key = 'energy',
       vars = {
         pokermon.energy.get_count(card),
-        pokermon.energy.get_card_maximum(card)
+        max and '/' or '',
+        max or '',
+        colours = { max and card.ability.poke_e_limit_up and pokermon.colours.pink }
       }
     }
 
@@ -35,40 +39,35 @@ end
 --#region Custom Card UI
 
 pokermon.should_draw_energy_ui = function(card)
+  if not pokermon_config.energy_count then return false end
   local center = card.config and card.config.center
   if not center then return false end
   if center.set ~= "Joker" then return false end
-  if (not pokermon.energy.is_energizable(card)) and pokermon.energy.get_count(card) == 0 then
-    return false
-  end
-  return pokermon_config.energy_count and 
-  card.ability and card.ability.set and card.ability.set == 'Joker' and
-  (card.area and card.area == G.jokers) and pokermon.energy.get_count(card)
+  if pokermon.energy.get_count(card) == 0 and not pokermon.energy.is_energizable(card) then return false end
+  return (card.area and card.area == G.jokers) and pokermon.energy.get_count(card)
 end
 
 pokermon.should_draw_energy_inactive_ui = function(card)
+  if not pokermon_config.energy_count then return false end
   local center = card.config and card.config.center
   if not center then return false end
-  if center.set ~= "Joker" then
-      return false
-  end
-  return pokermon_config.energy_count and not pokermon.energy.is_energizable(card) and 
-  card.ability and card.ability.set and card.ability.set == 'Joker' and
-  (card.area and card.area == G.jokers) and pokermon.energy.get_count(card)
+  if center.set ~= "Joker" then return false end
+  return not pokermon.energy.is_energizable(card) and card.ability
+        and (card.area and card.area == G.jokers) and pokermon.energy.get_count(card)
 end
 
 pokermon.generate_energy_ui = function(card)
+  local base_text_colour = not pokermon.should_draw_energy_inactive_ui(card) and G.C.WHITE or G.C.UI.TEXT_INACTIVE
+  local count_text_colour = not pokermon.should_draw_energy_inactive_ui(card) and HEX("FF7ABF") or darken(HEX("FF7ABF"), 0.3)
   return {
     n = G.UIT.R,
-    config = {
-        align = "cm"
-    },
+    config = { align = "cm" },
     nodes = {
       {
         n = G.UIT.T,
         config = {
           text = "Energy: ",
-          colour = G.C.WHITE,
+          colour = base_text_colour,
           scale = 0.32
         }
       },
@@ -76,18 +75,18 @@ pokermon.generate_energy_ui = function(card)
         n = G.UIT.T,
         config = {
           text = pokermon.energy.get_count(card),
-          colour = HEX("FF7ABF"),
+          colour = count_text_colour,
           scale = 0.32
         }
       },
-      {
+      not (pokermon.energy.get_card_maximum(card) == math.huge) and {
         n = G.UIT.T,
         config = {
           text = "/" .. (pokermon.energy.get_card_maximum(card)),
-          colour = (card.ability.e_limit_up or 0) > 0 and HEX("FF7ABF") or G.C.WHITE,
+          colour = (card.ability.e_limit_up or 0) > 0 and HEX("FF7ABF") or base_text_colour,
           scale = 0.32
         }
-      }
+      } or nil
     }
   }
 end
@@ -95,14 +94,12 @@ end
 pokermon.generate_energy_inactive_ui = function(card)
   return {
     n = G.UIT.R,
-    config = {
-      align = "cm"
-    },
+    config = { align = "cm" },
     nodes = {
       {
         n = G.UIT.T,
         config = {
-          text = not pokermon.energy.is_energizable(card) and " (Can't be energized)" or "",
+          text = not pokermon.energy.is_energizable(card) and "(Can't be energized)" or "",
           colour = G.C.UI.TEXT_INACTIVE,
           scale = 0.32
         }
