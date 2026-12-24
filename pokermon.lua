@@ -72,6 +72,7 @@ SMODS.Rarity{
 assert(SMODS.load_file("functions/pokeconstants.lua"))()
 assert(SMODS.load_file("functions/pokeutils.lua"))()
 assert(SMODS.load_file("functions/pokefunctions.lua"))()
+
 --Energy Functions
 assert(SMODS.load_file("functions/energy/energy_functions.lua"))()
 assert(SMODS.load_file("functions/energy/energy_ui.lua"))()
@@ -103,6 +104,8 @@ assert(SMODS.load_file("functions/inputmanager.lua"))()
 assert(SMODS.load_file("functions/displaycard.lua"))()
 
 --Load UI file
+assert(SMODS.load_file("functions/ui/config.lua"))()
+assert(SMODS.load_file("functions/ui/credits.lua"))()
 assert(SMODS.load_file("pokeui.lua"))()
 
 --Load quip file
