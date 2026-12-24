@@ -47,33 +47,13 @@ local berry_juice_energy = {
     return false
   end,
   can_use = function(self, card)
-    local choice = nil
-    if G.jokers.highlighted and #G.jokers.highlighted == 1 then
-      choice = G.jokers.highlighted[1]
-    elseif G.jokers.cards and #G.jokers.cards > 0 then
-      choice = G.jokers.cards[1]
-    else
-      return false
-    end
-    if choice.ability and choice.ability.extra and type(choice.ability.extra) == "table" and choice.ability.extra.ptype then
-      return true
-    else
-      return false
-    end
+    local choice = pokermon.find_leftmost_or_highlighted(pokermon.get_type)
+    return choice ~= nil
   end,
   use = function(self, card, area, copier)
-    local choice = nil
-    if G.jokers.highlighted and #G.jokers.highlighted == 1 then
-      choice = G.jokers.highlighted[1]
-    else
-      choice = G.jokers.cards[1]
-    end
+    local choice = pokermon.find_leftmost_or_highlighted(pokermon.get_type)
     play_sound('poke_energy_use', 1, 0.5)
-    if choice.config and choice.config.center.stage and not pokermon.type_sticker_applied(choice) then
-      pokermon.energy.increase(choice, choice.ability.extra.ptype)
-    elseif pokermon.type_sticker_applied(choice) then
-      pokermon.energy.increase(choice, pokermon.type_sticker_applied(choice))
-    end
+    pokermon.energy.energize(choice)
     if not G.GAME.modifiers.no_interest then
       G.GAME.modifiers.poke_reset_no_interest = true
       G.GAME.modifiers.no_interest = true

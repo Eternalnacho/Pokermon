@@ -1571,34 +1571,24 @@ local mewtwo={
   gen = 1,
   blueprint_compat = false,
   calculate = function(self, card, context)
-    if (context.end_of_round and G.GAME.blind.boss) and not context.repetition and not context.individual and not context.blueprint then
+    if context.end_of_round and context.beat_boss and context.main_eval and not context.blueprint then
       local leftmost = G.jokers.cards[1]
       if leftmost ~= card and not leftmost.getting_sliced then
-        card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil, {message = localize('k_duplicated_ex')})
-        local chosen_joker = G.jokers.cards[1]
-        
-        if (#G.jokers.cards - 1 < G.jokers.config.card_limit and not leftmost.ability.eternal) or (#G.jokers.cards < G.jokers.config.card_limit and leftmost.ability.eternal) then
+        if (#G.jokers.cards - (not leftmost.ability.eternal and 1 or 0)) < G.jokers.config.card_limit then
           G.E_MANAGER:add_event(Event({
             func = function()
-              local _card = copy_card(chosen_joker, nil, nil, nil, chosen_joker.edition and chosen_joker.edition.negative)
-              local edition = {polychrome = true}
-              _card:set_edition(edition, true)
-              _card.ability.card_limit = 0
-              if _card.config and _card.config.center.stage and _card.config.center.stage ~= "Other" and not pokermon.type_sticker_applied(_card) then
-                pokermon.energy.increase(_card, _card.ability.extra.ptype)
-              elseif pokermon.type_sticker_applied(_card) then
-                pokermon.energy.increase(_card, pokermon.type_sticker_applied(_card))
-              end
-              _card:add_to_deck()
-              G.jokers:emplace(_card)
-              if _card.debuff then 
-                _card.debuff = false 
+              local _card = SMODS.copy_card(leftmost, {strip_edition = true})
+              _card:set_edition('e_polychrome', true)
+              if pokermon.energy.can_increase(_card) then pokermon.energy.energize(_card) end
+              if _card.debuff then
+                _card.debuff = false
                 if _card.ability.perishable then _card.ability.perish_tally = G.GAME.perishable_rounds end
               end
               return true
             end
           }))
         end
+        SMODS.calculate_effect({message = localize('k_duplicated_ex')}, card)
         
         if not leftmost.ability.eternal then
           G.E_MANAGER:add_event(Event({
@@ -1663,26 +1653,14 @@ local mega_mewtwo_y = {
   calculate = function(self, card, context)
     if context.ending_shop and not context.blueprint then
       local leftmost = G.jokers.cards[1]
-      if leftmost ~= card then
-        local _card = G.jokers.cards[1]
-        if _card.config and _card.config.center.stage and _card.config.center.stage ~= "Other" and not pokermon.type_sticker_applied(_card) then
-          for i = 1, 2 do
-            pokermon.energy.increase(_card, _card.ability.extra.ptype)
-          end
-        elseif pokermon.type_sticker_applied(_card) then
-          for i = 1, 2 do
-            pokermon.energy.increase(_card, pokermon.type_sticker_applied(_card))
-          end
-        end
+      if leftmost ~= card and pokermon.energy.is_energizable(leftmost) then
+        local remainder = pokermon.energy.get_card_maximum(leftmost) - pokermon.energy.get_count(leftmost)
+        pokermon.energy.energize(leftmost, math.min(2, remainder))
       end
     end
     if context.end_of_round and not context.individual and not context.repetition and G.GAME.blind.boss then
-      card_eval_status_text(card, 'extra', nil, nil, nil, {message = localize("poke_future_sight"), colour = pokermon.colours.psychic})
-      if not G.GAME.poke_energy_plus then
-        G.GAME.poke_energy_plus = 1
-      else
-        G.GAME.poke_energy_plus = G.GAME.poke_energy_plus + 1
-      end
+      SMODS.calculate_effect({ message = localize("poke_future_sight"), colour = pokermon.colours.psychic }, card)
+      G.GAME.poke_energy_plus = (G.GAME.poke_energy_plus or 0) + 1
     end
   end,
   attributes = {"boss_blind", "energy_count", "energy_limit"},

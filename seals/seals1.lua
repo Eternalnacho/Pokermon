@@ -15,7 +15,7 @@ local pink_seal = {
             local energy_types = {}
             local energy_key = nil
             for l, v in pairs(G.jokers.cards) do
-              local match = pokermon.energy.get_matching_energy(v, true)
+              local match = pokermon.get_matching_energy(v, true)
               if match then
                 table.insert(energy_types, match)
               end

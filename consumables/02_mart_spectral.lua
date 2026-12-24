@@ -16,12 +16,12 @@ local transformation = {
   unlocked = true,
   discovered = true,
   can_use = function(self, card)
-    local choice = pokermon.find_leftmost_or_highlighted()
-    return choice and pokermon.get_type(choice) or false
+    local choice = pokermon.find_leftmost_or_highlighted(pokermon.get_type)
+    return choice or false
   end,
   use = function(self, card, area, copier)
-    local choice = pokermon.find_leftmost_or_highlighted()
-    if pokermon.get_type(choice) then pokermon.energy.increase(choice, pokermon.get_type(choice)) end
+    local choice = pokermon.find_leftmost_or_highlighted(pokermon.get_type)
+    if pokermon.energy.is_energizable(choice) then pokermon.energy.energize(choice) end
     if not choice.config.center.aux_poke then
       local highest = pokermon.get_highest_evo(choice)
       if highest and type(highest) == "string" then
@@ -197,7 +197,7 @@ local nightmare = {
   use = function(self, card)
     local choice = pokermon.find_leftmost_or_highlighted()
     if choice then
-      local energy = pokermon.energy.get_matching_energy(choice, true) or "c_poke_colorless_energy"
+      local energy = pokermon.get_matching_energy(choice, true) or "c_poke_colorless_energy"
       if energy then
         local max = (energy == "c_poke_bird_energy") and 1 or 2
         for _ = 1, max do

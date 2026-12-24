@@ -30,23 +30,32 @@ end
 --#region Energize
 
 ---@param card Card
----@param center table
 ---@param amount number | "evolving"
 ---@param etype? string
----@param silent boolean
-E.energize = function(card, etype, amount, center, silent)
+---@param args table
+E.energize = function(card, amount, etype, args)
+  if not args then args = {} end
   if not amount then amount = 1 end
-  if amount == 'evolving' then
+
+  if amount == "evolving" then
     local ecount, ccount = E.get_count(card, true)
     amount = ecount + ccount / 2
   else
-    E.modify_counts(card, etype, amount)
+    if not args.skip_count then E.modify_counts(card, etype, amount) end
     if E.apply_colorless_penalty(card, etype) then amount = amount / 2 end
   end
-  E.backend_energize(card, center, amount, silent)
+
+  E.backend_energize(card, args.center, amount)
+
+  if not args.silent then
+    SMODS.calculate_effect({
+      message = localize("poke_energized_ex"),
+      colour = pokermon.colours.pink
+    }, card)
+  end
 end
 
-E.backend_energize = function(card, center, amount, silent)
+E.backend_energize = function(card, center, amount)
   if not center then center = card.config.center end
   local override
   if POKE_VANILLA_ENERGY_OVERRIDES[center.name] then
@@ -54,26 +63,13 @@ E.backend_energize = function(card, center, amount, silent)
   end
 
   if not override then
-    if type(card.ability.extra) == "table" then
-      for field, value in pairs(card.ability.extra) do
-        local base = center.config.extra[field]
-        card.ability.extra[field] = E.increment_value(card, value, field, base, amount)
-      end
-    else
-      for field, value in pairs(card.ability) do
-        if type(value) == 'number' then
-          local base = center.config[field]
-          card.ability[field] = E.increment_value(card, value, field, base, amount)
-        end
-      end
-    end
-  end
+    local values = type(card.ability.extra) == "table" and card.ability.extra or card.ability
+    local base_values = type(card.ability.extra) == "table" and center.config.extra or center.config
 
-  if not silent then
-    SMODS.calculate_effect({
-      message = localize("poke_energized_ex"),
-      colour = pokermon.colours.pink
-    }, card)
+    for field, value in pairs(values) do
+      local base = base_values[field]
+      values[field] = E.increment_value(card, value, field, base, amount)
+    end
   end
 end
 
@@ -227,32 +223,23 @@ end
 --#endregion Energy Type
 
 -- Checking for compatible values
-E.is_energizable = function(card)
+---@param card_or_center Card | table
+E.is_energizable = function(card_or_center)
+  local center = (card_or_center.is and card_or_center:is(Card)) and card_or_center.config.center or card_or_center
+  if not (center and center.config) then return false end
   -- Vanilla Jokers check
-  if POKE_VANILLA_ENERGY_OVERRIDES[card.config.center.name] then
+  if POKE_VANILLA_ENERGY_OVERRIDES[center.name] then
     return true
   end
   -- Regular case
-  if type(card.ability.extra) == "table" then
-    for key, _ in pairs(card.ability.extra) do
-      if E.get_scale_factor(key) then return true end
-    end
-  -- More generic check for energizable values that aren't in ability.extra
-  else
-    local center = card.config.center
-    for key, _ in pairs(center.config) do
+  if type(center.config.extra) == "table" then
+    for key, _ in pairs(center.config.extra) do
       if E.get_scale_factor(key) then return true end
     end
   end
+  -- More generic check for energizable values that aren't in config.extra
+  for key, _ in pairs(center.config) do
+    if E.get_scale_factor(key) then return true end
+  end
   return false
-end
-
----@deprecated use pokermon.energy_template.can_use for the base energy function
-pokermon.energy.can_use = function(self, card)
-  return pokermon.energy_template.can_use(self, card)
-end
-
----@deprecated use pokermon.energy_template.use for the base energy function
-pokermon.energy.use = function(self, card, area, copier, exclude_spoon)
-  return pokermon.energy_template.use(self, card, area, copier, exclude_spoon)
 end

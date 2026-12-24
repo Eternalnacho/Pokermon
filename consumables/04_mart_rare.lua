@@ -169,7 +169,7 @@ local teraorb = {
     pokermon.set_spoon_item(card)
     local choice = pokermon.find_leftmost_or_highlighted()
     if pokermon.is_type(choice, card.ability.extra.change_to_type) then
-      pokermon.energy.energize(choice, card.ability.extra.change_to_type)
+      pokermon.energy.energize(choice)
     end
     pokermon.apply_type_sticker(choice, card.ability.extra.change_to_type)
     card_eval_status_text(choice, 'extra', nil, nil, nil, {message = localize("poke_tera_ex"), colour = G.C.SECONDARY_SET.Spectral})

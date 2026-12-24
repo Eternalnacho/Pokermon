@@ -1241,7 +1241,7 @@ local porygon2={
   eternal_compat = true,
   calculate = function(self, card, context)
     if context.open_booster and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
-      local forced_key = pokermon.energy.get_matching_energy(G.jokers.cards[1], true);
+      local forced_key = pokermon.get_matching_energy(G.jokers.cards[1], true);
       if forced_key == "c_poke_bird_energy" then
         pokermon.evolve(card, 'j_poke_porygonz')
       end

@@ -1,5 +1,22 @@
 local E = pokermon.energy
 
+E.e_can_use = function(self, card)
+  return pokermon.find_leftmost_or_highlighted(function(joker)
+    return E.matches_etype(joker, self.etype, true)
+       and E.can_increase(joker, self.etype)
+       and E.is_energizable(joker)
+  end) or false
+end
+
+E.e_use = function(self, card, area, copier, exclude_spoon)
+  -- check if valid target to energize
+  local choice = self:can_use(card)
+  if choice then E.energize(choice, 1, self.etype) end
+  -- extra effects
+  play_sound('poke_energy_use', 1, 0.5)
+  if not exclude_spoon then pokermon.set_spoon_item(card) end
+end
+
 -- We can initialize the 12 basic energies (not bird) with this template and a good for loop
 pokermon.energy_template = {
   set = "poke_energy",
@@ -12,21 +29,8 @@ pokermon.energy_template = {
   cost = 4,
   unlocked = true,
   discovered = true,
-  can_use = function(self, card)
-    return pokermon.find_leftmost_or_highlighted(function(joker)
-      return E.matches_etype(joker, self.etype, true)
-         and E.can_increase(joker, self.etype)
-         and E.is_energizable(joker)
-    end) or false
-  end,
-  use = function(self, card, area, copier, exclude_spoon)
-    -- check if valid target to energize
-    local choice = self:can_use(self, card)
-    if choice then E.energize(choice, self.etype) end
-    -- extra effects
-    play_sound('poke_energy_use', 1, 0.5)
-    if not exclude_spoon then pokermon.set_spoon_item(card) end
-  end
+  can_use = function(self, card) return E.e_can_use(self, card) end,
+  use = function(self, card, area, copier, exclude_spoon) return E.e_use(self, card) end
 }
 
 local basic_etypes = {"Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Colorless", "Dark", "Metal", "Fairy", "Dragon", "Earth"}
@@ -92,7 +96,7 @@ local bird_energy = SMODS.merge_defaults({
   end,
   use = function(self, card, area, copier)
     local choice = pokermon.find_leftmost_or_highlighted(function(joker) return self:can_use(joker) end)
-    if choice then E.energize(choice, self.etype, E.get_card_maximum(card)) end
+    if choice then E.energize(choice, E.get_card_maximum(card), self.etype) end
   end,
   in_pool = function(self) return false end
 }, pokermon.energy_template)
@@ -107,7 +111,7 @@ local double_rainbow_energy = SMODS.merge_defaults({
   use = function(self, card, area, copier)
     local target = pokermon.find_leftmost_or_highlighted(function(joker) return self:can_use(joker) end)
     local remainder = E.get_card_maximum(target) - E.get_count(target)
-    E.energize(target, self.etype, math.min(2, remainder))
+    E.energize(target, math.min(2, remainder))
     if not G.GAME.modifiers.no_interest then
       G.GAME.modifiers.poke_reset_no_interest = true
       G.GAME.modifiers.no_interest = true

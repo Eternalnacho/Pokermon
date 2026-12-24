@@ -43,7 +43,7 @@ local delcatty={
       if type(other_joker.ability.extra) == 'table' then
         fake_card.ability.extra = setmetatable({}, {__index = other_joker.ability.extra})
       end
-      pokermon.energy.energize(fake_card, nil, nil, true, card.ability.extra.energy_buff)
+      pokermon.energy.energize(fake_card, card.ability.extra.energy_buff, nil, {silent = true})
 
       other_joker.gone = true --prevent evolution
       local true_ability = other_joker.ability

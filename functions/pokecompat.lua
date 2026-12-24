@@ -12,5 +12,10 @@ pokermon.energy.get_matching_energy = pokermon.get_matching_energy
 
 ---@deprecated use pokermon.energy.energize instead
 pokermon.energy.increase = function(card, etype, amount, silent)
-  return pokermon.energy.energize(card, etype, amount, nil, silent)
+  return pokermon.energy.energize(card, amount, etype, {silent = silent})
+end
+
+---@deprecated use pokermon.energy.energize instead
+pokermon.energy.modify = function(card, etype, amount, silent)
+  return pokermon.energy.energize(card, amount, etype, {silent = silent})
 end
