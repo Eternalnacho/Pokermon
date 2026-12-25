@@ -79,7 +79,7 @@ assert(SMODS.load_file("functions/energy/energy_ui.lua"))()
 assert(SMODS.load_file("functions/energy/vanilla_compat.lua"))()
 
 assert(SMODS.load_file("functions/pokefamily.lua"))()
-assert(SMODS.load_file("functions/uifunctions.lua"))()
+assert(SMODS.load_file("functions/ui/uifunctions.lua"))()
 
 --Load Draw Logic file
 assert(SMODS.load_file("functions/pokedraw.lua"))()
@@ -105,11 +105,13 @@ assert(SMODS.load_file("functions/displaycard.lua"))()
 --Load UI files
 assert(SMODS.load_file("functions/ui/config.lua"))()
 assert(SMODS.load_file("functions/ui/credits.lua"))()
+assert(SMODS.load_file("functions/ui/artist_page.lua"))()
+assert(SMODS.load_file("functions/ui/sprite_toggles.lua"))()
 
 assert(SMODS.load_file("functions/game_ui/foresight.lua"))()
 assert(SMODS.load_file("functions/game_ui/reserve_card.lua"))()
 assert(SMODS.load_file("functions/game_ui/pokedex.lua"))()
-assert(SMODS.load_file("pokeui.lua"))()
+assert(SMODS.load_file("functions/game_ui/tooltip_credits.lua"))()
 
 --Load quip file
 assert(SMODS.load_file("pokequips.lua"))()

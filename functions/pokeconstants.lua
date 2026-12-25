@@ -76,10 +76,6 @@ SMODS.Attribute {key = "draw"}
 
 -- WHEN NEW CONSTANTS ARE NEEDED, JUST PUT THEM ABOVE THIS
 
--- TODO:
-  -- ["Ceremonial Dagger"] -- Ceremonial dagger is now workable by manipulating SMODS.scale_card, but unsure if we want that
-  -- ["Business Card"] = {"money_mod", nil}, -- Business card is hardcoded
-
 -- Vanilla Jokers that have variables not named in "proper" format (which is most of them sadly)
 POKE_VANILLA_ENERGY_OVERRIDES = {
   -- "chips" type
@@ -372,25 +368,27 @@ POKE_VANILLA_ENERGY_OVERRIDES = {
     { field = "money_mod", value = "extra" }
   },
 }
+-- TODO:
+  -- ["Ceremonial Dagger"] -- Ceremonial dagger is now workable by manipulating SMODS.scale_card, but unsure if we want that
 -- Vanilla Jokers that are fine as-is:
--- ["Joker"]
--- ["Half Joker"]
--- ["Mystic Summit"]
--- ["Loyalty Card"]
--- ["Gros Michel"]
--- ["Ice Cream"]
--- ["Cavendish"]
--- ["Card Sharp"]
--- ["Wee Joker"]
--- ["Popcorn"]
--- ["Castle"]
--- ["The Duo"]
--- ["The Trio"]
--- ["The Family"]
--- ["The Order"]
--- ["The Tribe"]
+  -- ["Joker"]
+  -- ["Half Joker"]
+  -- ["Mystic Summit"]
+  -- ["Loyalty Card"]
+  -- ["Gros Michel"]
+  -- ["Ice Cream"]
+  -- ["Cavendish"]
+  -- ["Card Sharp"]
+  -- ["Wee Joker"]
+  -- ["Popcorn"]
+  -- ["Castle"]
+  -- ["The Duo"]
+  -- ["The Trio"]
+  -- ["The Family"]
+  -- ["The Order"]
+  -- ["The Tribe"]
 
-pokermon.dex_order = {
+POKE_DEX_ORDER = {
   "bulbasaur",
   "ivysaur",
   { "venusaur", "mega_venusaur", "gmax_venusaur" },
@@ -1421,7 +1419,7 @@ pokermon.dex_order = {
 
 pokermon.dex_numbers = {}
 -- Dex ordering pokemon in add-ons
-for i, pokemon in ipairs (pokermon.dex_order) do
+for i, pokemon in ipairs (POKE_DEX_ORDER) do
   if type(pokemon) == "table" then
     for j, mon in ipairs(pokemon) do
       pokermon.dex_numbers[mon] = i + (j - 1) / 10

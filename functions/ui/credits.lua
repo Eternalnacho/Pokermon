@@ -101,7 +101,7 @@ local pokermon_actual_credits_artists_create_grid = function()
           UIBox_button {
             id = artist,
             label = {info.display_name},
-            button = "pokermon_actual_credits_artists_view_artist",
+            button = "poke_view_artist_page",
             text_colour = info.artist_colour,
             colour = info.highlight_colour or G.C.BLACK
           },

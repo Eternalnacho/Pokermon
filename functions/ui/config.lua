@@ -212,6 +212,7 @@ function G.FUNCS.pokermon_visual(e)
   })
   G.FUNCS.overlay_menu{definition = t}
 end
+
 function G.FUNCS.pokermon_misc_restart(e)
   local misc_restart_settings = {n = G.UIT.R, config = {align = "tm", padding = 0.05, scale = 0.75, colour = G.C.CLEAR}, nodes = {}}
   create_menu_toggles(misc_restart_settings, misc_restart_toggles)

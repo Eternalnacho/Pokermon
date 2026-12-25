@@ -16,6 +16,11 @@ local function open_pokedex(target)
   if target and target:is(Card) and not target:is(PokeDisplayCard) and target.facing ~= 'back'
       and not target.poke_change_sprite
       and (target.config.center.stage or target.config.center.poke_multi_item) then
+    -- Glossary compat because I don't want Sleepy to yell at me
+    if (SMODS.Mods["Glossary"] or {}).can_load and Glossary then
+      return Glossary.show_info("card", target, "card", target)
+    end
+    -- The actual function
     local menu = G.SETTINGS.paused and 'pokedex_back' or nil
     if menu and G.OVERLAY_MENU:get_UIE_by_ID('cycle_shoulders') then pokermon.joker_page = G.OVERLAY_MENU:get_UIE_by_ID('cycle_shoulders').children[1].children[1].config.ref_table.current_option end
     if menu and target.config.center.poke_multi_item then menu = 'your_collection_consumables' end
