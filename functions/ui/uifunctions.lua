@@ -314,4 +314,5 @@ G.FUNCS.poke_toggle_pokermon_skins = function()
       end
     end
   end
+  return true
 end

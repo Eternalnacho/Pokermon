@@ -110,13 +110,7 @@ assert(SMODS.load_file("game_objects/index.lua"))()
 assert(SMODS.load_file("mod_compat/index.lua"))()
 
 -- Sets custom skins according to config on load
-G.E_MANAGER:add_event(Event({
-  func = function()
-    G.FUNCS.poke_toggle_pokermon_skins()
-	  return true
-  end
-}))
-
+G.E_MANAGER:add_event(Event({ func = G.FUNCS.poke_toggle_pokermon_skins }))
 
 local set_edition = Card.set_edition
 function Card:set_edition(edition, immediate, silent)
