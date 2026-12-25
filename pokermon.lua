@@ -32,21 +32,6 @@ SMODS.UndiscoveredSprite({
 local mod_dir = ''..SMODS.current_mod.path
 pokermon_config = SMODS.current_mod.config
 
---Load Joker Display if the mod is enabled
-if (SMODS.Mods["JokerDisplay"] or {}).can_load then
-  local jokerdisplays = NFS.getDirectoryItems(mod_dir.."jokerdisplay")
-
-  for _, file in ipairs(jokerdisplays) do
-    sendDebugMessage ("The file is: "..file)
-    local helper, load_error = SMODS.load_file("jokerdisplay/"..file)
-    if not helper then
-      sendDebugMessage ("The error is: "..load_error)
-    else
-      helper()
-    end
-  end
-end
-
 --Load Custom Rarities
 SMODS.Rarity{
     key = "safari",
@@ -75,13 +60,14 @@ local load_helper_directory = function(dirname)
   end
 end
 
---Load function files
+--Load constants + resources
 load_helper_directory("functions/_resources")
 
+--Load function files
 assert(SMODS.load_file("functions/pokeutils.lua"))()
 assert(SMODS.load_file("functions/pokefunctions.lua"))()
 
---Energy Functions
+--Load energy functions
 load_helper_directory("functions/energy")
 
 assert(SMODS.load_file("functions/pokefamily.lua"))()
@@ -95,11 +81,11 @@ assert(SMODS.load_file("functions/modfunctions.lua"))()
 --Load API
 assert(SMODS.load_file("functions/apifunctions.lua"))()
 
---Load Sprites Load
+--Load Sprites Functions
 assert(SMODS.load_file("functions/spritefunctions.lua"))()
 
---Load Sprites file
-assert(SMODS.load_file("pokesprites.lua"))()
+--Load Atlas/Sound/Texture file
+assert(SMODS.load_file("pokeatlas.lua"))()
 
 --Load InputManager file
 assert(SMODS.load_file("functions/inputmanager.lua"))()
@@ -117,53 +103,11 @@ assert(SMODS.load_file("pokequips.lua"))()
 --Load backwards compat file
 assert(SMODS.load_file("functions/pokecompat.lua"))()
 
-local load_item_directory = function(dirname, map_item, auto_discovery)
-  local pfiles = NFS.getDirectoryItems(mod_dir .. dirname)
+--Load Game Objects
+assert(SMODS.load_file("game_objects/index.lua"))()
 
-  for _, file in ipairs(pfiles) do
-    sendDebugMessage ("The file is: "..file)
-    local result, load_error = SMODS.load_file(dirname .. "/" ..file)
-    if not result then
-      sendDebugMessage ("The error is: "..load_error)
-    else
-      local items = result()
-      if items.init then items:init() end
-
-      if items.list and #items.list > 0 then
-        for _, item in ipairs(items.list) do
-          if auto_discovery and not item.poke_always_unlocked then
-            item.discovered = not pokermon_config.pokemon_discovery
-          end
-          map_item(item)
-        end
-      end
-    end
-  end
-end
-
---Load pokemon file
-load_item_directory("pokemon", pokermon.load_pokemon)
-
---This is a new comment
-----Don't believe his lies
-
---Load consumable types
-load_item_directory("consumable types", SMODS.ConsumableType, true)
-
---Load consumables
-load_item_directory("consumables", SMODS.Consumable, true)
-
---Load boosters
-load_item_directory("boosters", SMODS.Booster, true)
-
---Load seals
-load_item_directory("seals", SMODS.Seal, true)
-
---Load stickers
-load_item_directory("stickers", function (item)
-  item.hide_badge = true
-  SMODS.Sticker(item)
-end, true)
+--Load Mod Compat Files
+assert(SMODS.load_file("mod_compat/index.lua"))()
 
 -- Sets custom skins according to config on load
 G.E_MANAGER:add_event(Event({
@@ -172,41 +116,6 @@ G.E_MANAGER:add_event(Event({
 	  return true
   end
 }))
-
---Load editions
-load_item_directory("editions", SMODS.Edition, true)
-
---Load enhancements
-load_item_directory("enhancements", SMODS.Enhancement, true)
-
---Load vouchers
-load_item_directory("vouchers", SMODS.Voucher, true)
-
---Load blinds
-load_item_directory("blinds", SMODS.Blind, true)
-
---Load stakes
-load_item_directory("stakes", SMODS.Stake, true)
-
---Load tags
-load_item_directory("tags", SMODS.Tag, true)
-
---Load backs
-load_item_directory("backs", SMODS.Back)
-
---Load Sleeves
-if (SMODS.Mods["CardSleeves"] or {}).can_load then
-  --Load Sleeves
-  load_item_directory("sleeves", CardSleeves.Sleeve)
-end
-
---Load SilkTouch Compatability
-if (SMODS.Mods["SilkTouch"] or {}).can_load then
-  assert(SMODS.load_file("silktouch/silktouch.lua"))()
-end
-
---Load challenges file
-load_item_directory("challenges", SMODS.Challenge)
 
 
 local set_edition = Card.set_edition
