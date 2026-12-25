@@ -92,13 +92,16 @@ E.handle_vanilla_values = function(card, center, amount)
     if not target then -- The value was probably hardcoded and Nacho was screaming internally
       override_success = true
     else
-      local config = (type(center.config[target]) == "number" and center.config[target] > 0) and center.config or center.config.extra
+      local config = type(center.config.extra) == "table"
+                 and type(center.config.extra[target]) == "number"
+                 and center.config.extra
+                  or center.config
       local ability = (config == center.config) and card.ability or card.ability.extra
 
       -- handle the Xmult <-> x_mult problem
-      local base = config[target]
+      local base = type(config) == "table" and config[target]
       target = (target == 'Xmult' and ability == card.ability) and 'x_mult' or target
-      local value = ability[target]
+      local value = type(ability) == "table" and ability[target]
 
       if (type(base) == "number") and (type(value) == "number") then
         ability[target] = E.increment_value(card, value, field, base, amount)

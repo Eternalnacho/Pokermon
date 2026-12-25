@@ -84,7 +84,7 @@ POKE_VANILLA_ENERGY_OVERRIDES = {
   ["Clever Joker"] =          { { field = "chips", value = "t_chips" } },
   ["Devious Joker"] =         { { field = "chips", value = "t_chips" } },
   ["Crafty Joker"] =          { { field = "chips", value = "t_chips" } },
-  ["Stuntman"] =              { { field = "chips", value = "chip_mod"} },
+  ["Stuntman"] =              { { field = "chips", value = "chip_mod" } },
   -- "chip_mod" type
   ["Banner"] =                { { field = "chip_mod", value = "extra" } },
   ["Scary Face"] =            { { field = "chip_mod", value = "extra" } },
