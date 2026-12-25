@@ -241,7 +241,7 @@ pokermon.find_playing_card = function(findFunc, findArea)
       found[#found + 1] = v
     end
   end
-  
+
   return found
 end
 
@@ -615,6 +615,22 @@ pokermon.suit_check = function(hand, num)
   end
   
   return suit_count >= num
+end
+
+-- Card comparison for foresight
+pokermon.cards_dont_match = function(card1, card2)
+  if type(card1) ~= type(card2) then return true end
+  if card1.config.center ~= card2.config.center then return true end
+  if card1.config.card_key ~= card2.config.card_key then return true end
+  if card1.base.name ~= card2.base.name then return true end
+  if card1.base.suit ~= card2.base.suit then return true end
+  if card1.base.value ~= card2.base.value then return true end
+  if type(card1.edition) ~= type(card2.edition) then return true end
+  if card1.edition and card1.edition.type ~= card2.edition.type then return true end
+  if card1.seal ~= card2.seal then return true end
+  if card1.debuff ~= card2.debuff then return true end
+  if card1.pinned ~= card2.pinned then return true end
+  return false
 end
 
 -- Elemental Monkeys Hooks (and Probopass teehee)
