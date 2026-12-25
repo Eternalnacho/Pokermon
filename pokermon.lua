@@ -68,18 +68,23 @@ SMODS.Rarity{
     end,
 }
 
---Load helper function files
-assert(SMODS.load_file("functions/pokeconstants.lua"))()
+local load_helper_directory = function(dirname)
+  local pfiles = NFS.getDirectoryItems(mod_dir .. dirname)
+  for _, file in ipairs(pfiles) do
+    assert(SMODS.load_file(dirname .. '/' .. file))()
+  end
+end
+
+--Load function files
+load_helper_directory("functions/_resources")
+
 assert(SMODS.load_file("functions/pokeutils.lua"))()
 assert(SMODS.load_file("functions/pokefunctions.lua"))()
 
 --Energy Functions
-assert(SMODS.load_file("functions/energy/energy_functions.lua"))()
-assert(SMODS.load_file("functions/energy/energy_ui.lua"))()
-assert(SMODS.load_file("functions/energy/vanilla_compat.lua"))()
+load_helper_directory("functions/energy")
 
 assert(SMODS.load_file("functions/pokefamily.lua"))()
-assert(SMODS.load_file("functions/ui/uifunctions.lua"))()
 
 --Load Draw Logic file
 assert(SMODS.load_file("functions/pokedraw.lua"))()
@@ -91,7 +96,7 @@ assert(SMODS.load_file("functions/modfunctions.lua"))()
 assert(SMODS.load_file("functions/apifunctions.lua"))()
 
 --Load Sprites Load
-assert(SMODS.load_file("functions/pokespriteload.lua"))()
+assert(SMODS.load_file("functions/spritefunctions.lua"))()
 
 --Load Sprites file
 assert(SMODS.load_file("pokesprites.lua"))()
@@ -103,15 +108,8 @@ assert(SMODS.load_file("functions/inputmanager.lua"))()
 assert(SMODS.load_file("functions/displaycard.lua"))()
 
 --Load UI files
-assert(SMODS.load_file("functions/ui/config.lua"))()
-assert(SMODS.load_file("functions/ui/credits.lua"))()
-assert(SMODS.load_file("functions/ui/artist_page.lua"))()
-assert(SMODS.load_file("functions/ui/sprite_toggles.lua"))()
-
-assert(SMODS.load_file("functions/game_ui/foresight.lua"))()
-assert(SMODS.load_file("functions/game_ui/reserve_card.lua"))()
-assert(SMODS.load_file("functions/game_ui/pokedex.lua"))()
-assert(SMODS.load_file("functions/game_ui/tooltip_credits.lua"))()
+load_helper_directory('functions/ui')
+load_helper_directory('functions/game_ui')
 
 --Load quip file
 assert(SMODS.load_file("pokequips.lua"))()
@@ -119,7 +117,7 @@ assert(SMODS.load_file("pokequips.lua"))()
 --Load backwards compat file
 assert(SMODS.load_file("functions/pokecompat.lua"))()
 
-local load_directory = function(dirname, map_item, auto_discovery)
+local load_item_directory = function(dirname, map_item, auto_discovery)
   local pfiles = NFS.getDirectoryItems(mod_dir .. dirname)
 
   for _, file in ipairs(pfiles) do
@@ -144,25 +142,25 @@ local load_directory = function(dirname, map_item, auto_discovery)
 end
 
 --Load pokemon file
-load_directory("pokemon", pokermon.load_pokemon)
+load_item_directory("pokemon", pokermon.load_pokemon)
 
 --This is a new comment
 ----Don't believe his lies
 
 --Load consumable types
-load_directory("consumable types", SMODS.ConsumableType, true)
+load_item_directory("consumable types", SMODS.ConsumableType, true)
 
 --Load consumables
-load_directory("consumables", SMODS.Consumable, true)
+load_item_directory("consumables", SMODS.Consumable, true)
 
 --Load boosters
-load_directory("boosters", SMODS.Booster, true)
+load_item_directory("boosters", SMODS.Booster, true)
 
 --Load seals
-load_directory("seals", SMODS.Seal, true)
+load_item_directory("seals", SMODS.Seal, true)
 
 --Load stickers
-load_directory("stickers", function (item)
+load_item_directory("stickers", function (item)
   item.hide_badge = true
   SMODS.Sticker(item)
 end, true)
@@ -176,30 +174,30 @@ G.E_MANAGER:add_event(Event({
 }))
 
 --Load editions
-load_directory("editions", SMODS.Edition, true)
+load_item_directory("editions", SMODS.Edition, true)
 
 --Load enhancements
-load_directory("enhancements", SMODS.Enhancement, true)
+load_item_directory("enhancements", SMODS.Enhancement, true)
 
 --Load vouchers
-load_directory("vouchers", SMODS.Voucher, true)
+load_item_directory("vouchers", SMODS.Voucher, true)
 
 --Load blinds
-load_directory("blinds", SMODS.Blind, true)
+load_item_directory("blinds", SMODS.Blind, true)
 
 --Load stakes
-load_directory("stakes", SMODS.Stake, true)
+load_item_directory("stakes", SMODS.Stake, true)
 
 --Load tags
-load_directory("tags", SMODS.Tag, true)
+load_item_directory("tags", SMODS.Tag, true)
 
 --Load backs
-load_directory("backs", SMODS.Back)
+load_item_directory("backs", SMODS.Back)
 
 --Load Sleeves
 if (SMODS.Mods["CardSleeves"] or {}).can_load then
   --Load Sleeves
-  load_directory("sleeves", CardSleeves.Sleeve)
+  load_item_directory("sleeves", CardSleeves.Sleeve)
 end
 
 --Load SilkTouch Compatability
@@ -208,7 +206,7 @@ if (SMODS.Mods["SilkTouch"] or {}).can_load then
 end
 
 --Load challenges file
-load_directory("challenges", SMODS.Challenge)
+load_item_directory("challenges", SMODS.Challenge)
 
 
 local set_edition = Card.set_edition

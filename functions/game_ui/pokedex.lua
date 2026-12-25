@@ -1,4 +1,5 @@
 -- Pokedex View Functionality
+
 pokermon.joker_page = 1
 
 local function create_UIBox_pokedex_jokers(keys, previous_menu)
