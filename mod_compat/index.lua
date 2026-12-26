@@ -26,6 +26,7 @@ local load_item_dir = function(name, map_item, auto_discovery)
   end
 end
 
+
 --Load JokerDisplay
 if (SMODS.Mods["JokerDisplay"] or {}).can_load then
   load_item_dir("jokerdisplay")
@@ -34,6 +35,11 @@ end
 --Load CardSleeves
 if (SMODS.Mods["CardSleeves"] or {}).can_load then
   load_item_dir("cardsleeves", CardSleeves.Sleeve)
+end
+
+--Load Glossary Compatibility
+if (SMODS.Mods["Glossary"] or {}).can_load then
+  assert(SMODS.load_file("mod_compat/glossary/glossary.lua"))()
 end
 
 --Load SilkTouch Compatibility

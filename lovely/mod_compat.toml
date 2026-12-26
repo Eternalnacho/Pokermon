@@ -1,0 +1,19 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = -1
+
+# Glossary patch for compat reasons until Sleepy changes this
+[[patches]]
+[patches.pattern]
+target = '=[SMODS Glossary "src/compat/Pokermon.lua"]'
+pattern = '''
+pokermon_api.open_pokedex = function(target)
+	return Glossary.show_info("card", target, "card", target)
+end
+'''
+position = "at"
+payload = '''
+-- We are legion. We are one. We... already did the compat for this, thanks :) - Nacho
+'''
+match_indent = true
