@@ -1544,7 +1544,16 @@ local wynaut={
   end,
   attributes = {"baby", "tarot", "generation", "round_evo"},
 }
+
+local init = function()
+  local get_poker_hand_info = G.FUNCS.get_poker_hand_info
+  function G.FUNCS.get_poker_hand_info(_cards)
+    return get_poker_hand_info(pokermon.filter(_cards, function(c) return not c.poke_zangoose_card end))
+  end
+end
+
 return {name = "Pokemon Jokers 331-360", 
         list = {cacnea, cacturne, swablu, altaria, zangoose, seviper, lunatone, solrock, barboach, whiscash, corphish, crawdaunt, baltoy, claydol, 
                 lileep, cradily, anorith, armaldo, feebas, milotic, kecleon, shuppet, banette, duskull, dusclops, tropius, chimecho, absol, wynaut},
+        init = init,
 }

@@ -100,14 +100,14 @@ load_helper_directory('functions/game_ui')
 --Load quip file
 assert(SMODS.load_file("pokequips.lua"))()
 
---Load backwards compat file
-assert(SMODS.load_file("functions/pokecompat.lua"))()
-
 --Load Game Objects
 assert(SMODS.load_file("game_objects/index.lua"))()
 
 --Load Mod Compat Files
 assert(SMODS.load_file("mod_compat/index.lua"))()
+
+--Load backwards compat file
+assert(SMODS.load_file("functions/pokecompat.lua"))()
 
 -- Sets custom skins according to config on load
 G.E_MANAGER:add_event(Event({ func = G.FUNCS.poke_toggle_pokermon_skins }))
@@ -117,7 +117,6 @@ function Card:set_edition(edition, immediate, silent)
   if (edition and edition == "e_poke_shiny" and not pokermon_config.shiny_playing_cards) and (self.ability.set ~= 'Joker' and self.ability.set ~= 'Edition') then return end
   return set_edition(self, edition, immediate, silent)
 end
-
 
 --Add Jirachi's Negative rate increase
 
@@ -167,17 +166,3 @@ SMODS.Voucher:take_ownership('money_tree', {
     }))
   end
 }, true)
-
-local is_showdown_ante_ref = SMODS.is_showdown_ante
-function SMODS.is_showdown_ante(...)
-  return (G.GAME.modifiers.poke_elite4
-        and G.GAME.round_resets.ante > 0
-        and G.GAME.round_resets.ante % G.GAME.win_ante >= G.GAME.win_ante - 3)
-      or is_showdown_ante_ref(...)
-end
-
-local get_poker_hand_info = G.FUNCS.get_poker_hand_info
-function G.FUNCS.get_poker_hand_info(_cards)
-  return get_poker_hand_info(pokermon.filter(_cards, function(c) return not c.poke_zangoose_card end))
-end
-
